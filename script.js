@@ -13,7 +13,42 @@
     }, reduce ? 0 : 2400);
     setTimeout(function () { splash.classList.add('gone'); }, reduce ? 0 : 3400);
   }
-  opener.addEventListener('click', enter);
+  opener.addEventListener('click', function () { enter(); music.play(); });
+
+  // Background music (YouTube embed, starts when the invitation is opened)
+  var music = (function () {
+    var VIDEO = 'u2ah9tWTkmk';
+    var btn = document.getElementById('soundBtn');
+    var player = null, ready = false, wanted = false;
+    var tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+    window.onYouTubeIframeAPIReady = function () {
+      player = new YT.Player('ytPlayer', {
+        width: 200, height: 200, videoId: VIDEO,
+        playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: VIDEO, playsinline: 1, rel: 0, modestbranding: 1 },
+        events: {
+          onReady: function () { ready = true; player.setVolume(60); if (wanted) player.playVideo(); },
+          onStateChange: function (e) { setUi(e.data === 1 || e.data === 3); },
+          onError: function () { btn.hidden = true; }
+        }
+      });
+    };
+    function setUi(on) {
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', on ? 'Pause music' : 'Play music');
+    }
+    function play() { wanted = true; if (ready) player.playVideo(); }
+    function pause() { wanted = false; if (ready) player.pauseVideo(); }
+    btn.addEventListener('click', function () {
+      if (btn.getAttribute('aria-pressed') === 'true') pause(); else play();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && ready && wanted) player.pauseVideo();
+      else if (!document.hidden && ready && wanted) player.playVideo();
+    });
+    return { play: play, pause: pause };
+  })();
 
   // Mobile menu
   var menuBtn = document.getElementById('menuBtn');
