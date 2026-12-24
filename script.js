@@ -94,10 +94,10 @@
   });
 
   // Film strip arrows
-  var strip = document.getElementById('strip');
   document.querySelectorAll('.arrow').forEach(function (a) {
     a.addEventListener('click', function () {
       var dir = a.classList.contains('next') ? 1 : -1;
+      var strip = a.parentNode.querySelector('.strip');
       strip.scrollBy({ left: dir * strip.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' });
     });
   });
